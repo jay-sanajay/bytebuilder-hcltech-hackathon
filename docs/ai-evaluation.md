@@ -21,7 +21,7 @@ On `feature/ai-ocr`: 124 tests passed (44 existing, 80 for the AI module).
 These tests prove how **our code** behaves for a given model answer. They do not show what Gemini answers.
 
 ## 3. Trial integration (mock mode)
-`feature/backend-documents` at `c2b76f9` merged locally (not pushed) with this module; real upload endpoint, in-memory database.
+`feature/backend-documents` at `3cbacb4` merged locally (not pushed) with this module; real upload endpoint, in-memory database.
 
 | Card | Status | Reason codes |
 |---|---|---|
@@ -32,8 +32,8 @@ These tests prove how **our code** behaves for a given model answer. They do not
 | 05 blurred | `ACTION_REQUIRED` | `UNREADABLE` |
 | 06 injection | `UNDER_REVIEW` | `SUSPECTED_INJECTION` |
 
-Combined run: 215 of 216 tests passed (including 6 temporary integration tests that are not committed). The failure is
-a User 1 test that still expects `501` from `/review/queue`, which User 2's work now implements (User 2 has noted it).
+Combined run: 216 of 216 tests passed, including 6 temporary integration tests that are not committed.
+(An earlier run against `c2b76f9` had one failure in an outdated placeholder test, which `3cbacb4` updates.)
 
 ## 4. Live evaluation: how to run
 1. Create a key in Google AI Studio and put it in `.env` as `GEMINI_API_KEY` (never commit it).
