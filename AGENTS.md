@@ -111,3 +111,20 @@ React (client/)  ──fetch via client/src/api/client.js──►  Express rout
 ## 10. Security rules (summary)
 No secrets in git or in the browser; synthetic data only; the AI never decides; uploads checked by magic bytes and size and never served statically;
 reviewer access is a simulated demo key; logs never contain bodies, files or full ID numbers. AI extraction is **not** official identity verification and must never be presented as such.
+
+## 11. Design system (all frontend work: Users 3 and 4, and any assistant touching `client/`)
+**Follow the final `DESIGN.md` strictly.** It is the official visual reference (owner: User 3). Read it before writing any UI, and re-read it after every sync with `origin/main`.
+If `DESIGN.md` and your assistant's instincts disagree, `DESIGN.md` wins. If `DESIGN.md` is silent, ask User 3. Don't invent a style.
+
+- **One shared design system.** Design tokens live in `client/src/styles/` and components in `client/src/components/ui/`. User 3 owns both.
+  User 4 builds the reviewer and status screens from those same components and tokens. Never copy a component, never create a second button, card, table or alert,
+  and never hard-code colours, fonts or spacing. Use the tokens.
+- **Missing component?** User 4 asks User 3 to add it to `components/ui/`. Until then, compose from existing ones inside `client/src/pages/reviewer/` (no new global styles).
+- **Fonts:** Cormorant Garamond for display headings and Inter for all body text, forms, tables and dashboards. These are open-licence, accessible substitutes for the reference's proprietary fonts.
+  Don't use or bundle the reference brand's fonts, logo, name, imagery or other assets, and don't imitate its identity. We follow its visual *style* only.
+- **Adapt the style for use, not decoration:** forms stay plain and readable (visible labels, helper and error text, large touch targets);
+  every text and background pair meets WCAG AA contrast (4.5:1 for body text); status never relies on colour alone;
+  the reviewer dashboard favours dense, scannable tables, Inter for data, and a clear "Declared vs Extracted" comparison over ornament.
+- Keep the honest labels required by section 4: `SIMULATED` for simulated parts and "AI-extracted, may contain errors" for AI output.
+- **Getting the final `DESIGN.md` into `main`:** User 3 commits it on `feature/frontend-customer` and opens a PR into `main`. After it is reviewed and merged,
+  Users 3 and 4 run `git fetch origin && git merge origin/main` before continuing UI work. Nobody else edits `DESIGN.md`.
