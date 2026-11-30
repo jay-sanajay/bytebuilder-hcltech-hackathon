@@ -147,3 +147,21 @@ Diagrams: [`docs/diagrams/document-pipeline.md`](diagrams/document-pipeline.md) 
 - Reviewer `REQUEST_INFO` resets the upload-attempt counter so the customer gets three fresh attempts.
 
 **Known limitations:** name matching is Latin-script only; the injection regex is a heuristic backstop to the model's flag; the registry holds five fictional people; the demo reviewer key is shared and simulated, and application access is by unguessable UUID only.
+
+## 8. Reviewer workflow and customer status (User 4)
+
+The reviewer portal (`/review` and `/review/:id`) is the human-in-the-loop control plane for `SwasthyaSetu KYC` `[Given]`:
+
+1. **Simulated Reviewer Gate (`/review`):**
+   * Protected by the server's `X-Reviewer-Key` header (`REVIEWER_DEMO_KEY`) and labelled `SIMULATED` in the UI `[Given]`.
+   * The reviewer enters their name and demo key; the UI verifies access via `GET /api/v1/review/queue` and stores the session token in `sessionStorage` (never hardcoded in source or `VITE_*` variables) `[Assumption]`.
+   * Displays applications in `UNDER_REVIEW` oldest-first with status badges, reason chips, waiting duration, and responsive cards below `768px` `[Assumption]`.
+2. **Case Inspection Split View (`/review/:id`):**
+   * Loads `GET /api/v1/review/applications/:id` (declared customer info with masked mobile/email, unmasked AI extraction, validation checks, simulated registry result, and audit events) `[Given]`.
+   * Fetches the private document image via `GET /api/v1/review/applications/:id/documents/:docId/file` with the `X-Reviewer-Key` header into a revocable Blob URL so uploaded files are never statically served `[Assumption]`.
+   * Renders a **Declared vs. Extracted** comparison table with per-field confidence bars, explicit mismatch/injection alerts, and an `AI-extracted, may contain errors` label `[Given]`.
+3. **Human Decision & Confirmation:**
+   * Only applications in `UNDER_REVIEW` can be decided (`APPROVE` → `CHECKS_COMPLETE`, `REQUEST_INFO` → `ACTION_REQUIRED` with attempt counter reset, `DECLINE` → `NOT_PROCEEDING`) `[Given]`.
+   * Requires a reviewer name (`2–80` chars), a written note (`10–1000` chars), and an explicit confirmation dialog before calling `POST /api/v1/review/applications/:id/decision` `[Assumption]`.
+4. **Customer Status View (`/apply/:id/status`):**
+   * Uses shared `statusCopy` and `reasonCopy` from `@swasthya/shared` so customers never see "KYC verified" or "approved", displays `latestDocument.checks` per `CustomerDocumentViewSchema`, shows `SIMULATED` / `AI-extracted` badges honestly, and provides a one-click re-upload link when in `ACTION_REQUIRED` `[Given]`.
