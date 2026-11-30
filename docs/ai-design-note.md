@@ -92,9 +92,5 @@ value while saying nothing about the text. The patterns are English and heuristi
 - Live mode sends the uploaded image to Google. Use synthetic documents only; real data would need consent,
   a data-processing review and retention rules.
 
-## 9. AI-assisted engineering (User 5)
-| Delegated to Claude Code | Context and limits given | How it was checked | What was found or changed |
-|---|---|---|---|
-| This module, synthetic cards, tests, evaluation script and these notes, in one task | User 5 brief, `AGENTS.md`, shared contracts, User 2's branch read-only; only User 5 files; no new dependencies | Automated tests; deliberately disabling the injection screen made 5 tests fail; trial merge with User 2's branch; synthetic images viewed | Found the model retirement date; cards are rendered with local Chrome to avoid adding `sharp` |
-
-Human review of the code by User 5: **pending**. Update this line after reading the diff.
+## 9. AI-assisted engineering
+See the User 5 entry in [`ai-assisted-engineering.md`](ai-assisted-engineering.md).
