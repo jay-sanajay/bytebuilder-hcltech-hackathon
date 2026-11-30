@@ -8,14 +8,14 @@
 |---|---|---|
 | Service | Gemini API through `@google/genai` (version locked at 1.52.0), `generateContent` | Given (team stack) |
 | Why Gemini | The team's chosen provider; it accepts an image and can return JSON constrained by a schema in one call | Assumption |
-| Why multimodal instead of Tesseract OCR | One step instead of OCR plus field parsing; no engine to install in a 4-hour build. Cost: depends on an external service, and reading errors are harder to inspect than OCR boxes | Hypothesis (accuracy not yet measured live) |
+| Why multimodal instead of Tesseract OCR | One step instead of OCR plus field parsing; no engine to install in a 4-hour build. Cost: depends on an external service, and reading errors are harder to inspect than OCR boxes | Hypothesis (checked live only on six synthetic cards) |
 | Model ID | `GEMINI_MODEL` from `.env`. See the warning below | |
 | Settings | Temperature and thinking left at model defaults; one image per call; 30 s deadline | Assumption |
 
 > **Model retirement (Researched, checked 2026-11-30):** Google's
 > [deprecations page](https://ai.google.dev/gemini-api/docs/deprecations) lists a shutdown date of **1 December 2026**
 > for `gemini-2.5-flash`, the current default in `config.js` and `.env.example`, with `gemini-3.5-flash-lite` as the
-> replacement. Set `GEMINI_MODEL` to a current model and run the evaluation before relying on live mode.
+> replacement. Live testing used `gemini-3.5-flash-lite`; set `GEMINI_MODEL` to it.
 
 ## 2. Interface (agreed in AGENTS.md section 9)
 ```js
@@ -83,7 +83,7 @@ The uploaded image is untrusted.
 value while saying nothing about the text. The patterns are English and heuristic. Injection is reduced, not solved.
 
 ## 8. Known limitations and failure modes
-- Live accuracy has not been measured (see [`ai-evaluation.md`](ai-evaluation.md)).
+- Live testing covers only six synthetic cards; 1 of 33 calls was unavailable (see [`ai-evaluation.md`](ai-evaluation.md)).
 - A confident, believable misreading passes this module. The rules catch it only if it disagrees with other data.
 - No forgery, tampering or liveness detection.
 - Only six clean, computer-generated cards: no photos, glare, rotation, handwriting or Indian-language text.

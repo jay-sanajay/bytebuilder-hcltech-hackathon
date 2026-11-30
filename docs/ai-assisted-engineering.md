@@ -16,7 +16,7 @@ Not delegated: choice of thresholds and routing (reviewed by the team), and any 
 
 | Delegated | Context and limits given | How it was checked | What went wrong / was changed |
 |---|---|---|---|
-| Extraction module, synthetic cards, tests, evaluation script and AI notes, in one task | User 5 brief, `AGENTS.md`, shared contracts, User 2's code read-only; only User 5 files; no new dependencies | Automated tests with no key; disabling the injection screen on purpose made 5 tests fail; all six cards run through the upload pipeline in mock mode; synthetic images viewed | Found that the default Gemini model is due for shutdown; cards are rendered with local Chrome to avoid adding a package. Live Gemini is untested |
+| Extraction module, synthetic cards, tests, evaluation script and AI notes, in one task | User 5 brief, `AGENTS.md`, shared contracts, User 2's code read-only; only User 5 files; no new dependencies | Automated tests with no key; disabling the injection screen on purpose made 5 tests fail; all six cards run through the upload pipeline in mock mode; synthetic images viewed | Found that the default Gemini model is due for shutdown; cards are rendered with local Chrome to avoid adding a package. Live tests on the synthetic cards passed apart from one unavailable call |
 
 Human review of the code by User 5: **pending**.
 

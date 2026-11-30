@@ -104,7 +104,7 @@ Full note: [`ai-design-note.md`](ai-design-note.md). Results: [`ai-evaluation.md
 | Data and context | The image and a fixed prompt only; never the declared name or date of birth |
 | Guardrails | Schema-constrained request, server-side Zod check, one retry for unusable output, shared deadline, injection screen, unreadable means no values |
 | Human in the loop | AI unavailable or invalid, low confidence or suspected injection leads to `UNDER_REVIEW` (routing by User 2's rules) |
-| Test approach | Automated tests with no key; `node scripts/eval-ai.js` for live results (**not yet run**) |
+| Test approach | Automated tests with no key; `node scripts/eval-ai.js` for live results (run on six synthetic cards) |
 | Simulated | `AI_MODE=mock` returns prepared answers for the files in `data/synthetic/`, labelled as simulated |
 
 ## 6. To be completed by other owners
