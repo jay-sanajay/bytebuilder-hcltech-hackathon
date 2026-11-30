@@ -62,3 +62,51 @@ describe('shared contracts', () => {
     expect(isRealDate('2023-02-29')).toBe(false);
   });
 });
+
+import {
+  GetApplicationResponse, UploadDocumentResponse, ReviewQueueResponse, ReviewDetailResponse,
+  ReviewDecisionResponse, ApplicationResponse
+} from '@swasthya/shared';
+
+describe('response contracts', () => {
+  const app = {
+    id: '3f2b8c1e-0000-4000-8000-000000000000', status: 'UNDER_REVIEW', reasonCodes: ['DOB_MISMATCH'],
+    uploadAttempts: 1, consentVersion: 'v1', consentAt: '2026-01-01T00:00:00.000Z',
+    createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z'
+  };
+  const validation = { rulesVersion: '1.0', overall: 'REVIEW', checks: [], reasonCodes: ['DOB_MISMATCH'], evaluatedAt: '2026-01-01T00:00:00.000Z' };
+
+  it('accepts well-formed responses', () => {
+    expect(ApplicationResponse.safeParse({ application: app }).success).toBe(true);
+    expect(ReviewDecisionResponse.safeParse({ application: app }).success).toBe(true);
+    expect(GetApplicationResponse.safeParse({
+      application: app,
+      customer: { fullName: 'Priya Raghavan', dateOfBirth: '1992-03-14', mobile: '******0001', email: 'p*********@example.com' },
+      latestDocument: null, events: []
+    }).success).toBe(true);
+    expect(UploadDocumentResponse.safeParse({
+      application: app,
+      document: { id: 'd1', extraction: null, validation, verification: null, aiMode: 'mock' }
+    }).success).toBe(true);
+    expect(ReviewQueueResponse.safeParse({ items: [{
+      applicationId: app.id, customerName: 'Arjun Malhotra', status: 'UNDER_REVIEW', reasonCodes: ['DOB_MISMATCH'], updatedAt: app.updatedAt
+    }] }).success).toBe(true);
+    expect(ReviewDetailResponse.safeParse({
+      application: app,
+      customer: { fullName: 'Arjun Malhotra', dateOfBirth: '1988-07-21', mobile: '9876500002', email: 'a@example.com' },
+      documents: [], events: []
+    }).success).toBe(true);
+  });
+
+  it('rejects an unknown status, an unlabelled (non-simulated) registry result and a bad AI mode', () => {
+    expect(ApplicationResponse.safeParse({ application: { ...app, status: 'VERIFIED' } }).success).toBe(false);
+    expect(UploadDocumentResponse.safeParse({
+      application: app,
+      document: { id: 'd1', extraction: null, validation, verification: { simulated: false, result: 'MATCH' }, aiMode: 'mock' }
+    }).success).toBe(false);
+    expect(UploadDocumentResponse.safeParse({
+      application: app,
+      document: { id: 'd1', extraction: null, validation, verification: null, aiMode: 'openai' }
+    }).success).toBe(false);
+  });
+});

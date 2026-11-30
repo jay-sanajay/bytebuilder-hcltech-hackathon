@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
+import { GetApplicationResponse, ApplicationResponse } from '@swasthya/shared';
 import { makeTestApp, expectErrorShape, priya } from './helpers.js';
 
 let app;
@@ -99,6 +100,19 @@ describe('GET /api/v1/applications/:id (customer status)', () => {
     expect(res.body.latestDocument).toBeNull();
     expect(res.body.events.map((e) => e.toStatus)).toEqual(['DRAFT', 'CONSENT_GIVEN']);
     expect(res.body.events[0]).not.toHaveProperty('actorName');
+  });
+});
+
+describe('API responses match the shared contracts', () => {
+  it('registration, consent and status responses parse with the shared Zod schemas', async () => {
+    const created = await create();
+    expect(ApplicationResponse.safeParse(created.body).success).toBe(true);
+    const id = created.body.application.id;
+    const consent = await request(app).post(`/api/v1/applications/${id}/consent`).send({ consentVersion: 'v1', accepted: true });
+    expect(ApplicationResponse.safeParse(consent.body).success).toBe(true);
+    const got = await request(app).get(`/api/v1/applications/${id}`);
+    const parsed = GetApplicationResponse.safeParse(got.body);
+    expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true);
   });
 });
 
