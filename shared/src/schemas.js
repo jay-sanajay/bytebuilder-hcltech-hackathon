@@ -17,7 +17,7 @@ export function isRealDate(s) {
 // ---------- API requests ----------
 export const CreateApplicationRequest = z.object({
   fullName: z.string().trim().min(2, 'Enter your full name').max(100)
-    .regex(/^[\p{L} .'-]+$/u, 'Use letters, spaces, apostrophes, dots or hyphens only'),
+    .regex(/^[\p{L}\p{M} .'-]+$/u, 'Use letters, spaces, apostrophes, dots or hyphens only'),
   dateOfBirth: isoDate.refine((s) => new Date(`${s}T00:00:00Z`) < new Date(), 'Date of birth must be in the past'),
   mobile: z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit Indian mobile number'),
   email: z.string().trim().toLowerCase().email('Enter a valid email address').max(254)

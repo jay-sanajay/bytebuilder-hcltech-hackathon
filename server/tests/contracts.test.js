@@ -43,6 +43,13 @@ describe('shared contracts', () => {
     expect(r.email).toBe('priya.demo@example.com');
   });
 
+  it('CreateApplicationRequest accepts names in Indian scripts (combining vowel signs) but not symbols', () => {
+    const base = { dateOfBirth: '1995-07-21', mobile: '9876500001', email: 'm@example.com' };
+    expect(CreateApplicationRequest.safeParse({ ...base, fullName: 'मीरा जोशी' }).success).toBe(true);
+    expect(CreateApplicationRequest.safeParse({ ...base, fullName: 'மீரா' }).success).toBe(true);
+    expect(CreateApplicationRequest.safeParse({ ...base, fullName: 'Meera <b>' }).success).toBe(false);
+  });
+
   it('ValidationResultSchema only accepts known reason codes', () => {
     const v = { rulesVersion: '1.0', overall: 'REVIEW', checks: [], reasonCodes: ['NOT_A_CODE'], evaluatedAt: new Date().toISOString() };
     expect(ValidationResultSchema.safeParse(v).success).toBe(false);
