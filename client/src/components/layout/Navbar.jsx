@@ -22,7 +22,11 @@ export default function Navbar() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          height: '64px'
+          flexWrap: 'wrap',
+          rowGap: '8px',
+          minHeight: '64px',
+          paddingTop: '8px',
+          paddingBottom: '8px'
         }}
       >
         {/* Brand Logo & Name */}
@@ -77,7 +81,7 @@ export default function Navbar() {
         </Link>
 
         {/* Navigation Actions */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <nav style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 16px' }}>
           <Link
             to="/"
             style={{
