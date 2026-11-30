@@ -123,7 +123,8 @@ describe('Error schema and placeholders', () => {
 
   it('unimplemented workstream endpoints return NOT_IMPLEMENTED (501) in the standard schema', async () => {
     const { body } = await create();
-    const res = await request(app).get('/api/v1/review/queue');
+    // /review/queue is implemented now (User 2); Module B's endpoint is still a placeholder.
+    const res = await request(app).post('/api/v1/health-reports');
     expectErrorShape(res, 'NOT_IMPLEMENTED', 501);
     expect(body.application.status).toBe('DRAFT');
   });
