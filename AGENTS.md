@@ -10,6 +10,8 @@ deterministic JavaScript rules compare them with what the customer declared → 
 customer to fix, or sent to a human reviewer. Spec: the master implementation plan and `docs/02-design.md`.
 
 ## 2. Contracts are frozen
+> `main` holds only the shared foundation. User 1's repositories, `statusMachine.js`, application/consent routes and seed script live on `feature/backend-core` until merged.
+
 - `shared/src/` (enums, Zod schemas, error codes, status copy, masking) is the single source of truth.
 - API prefix is `/api/v1`. Request/response shapes are in `docs/02-design.md` and `shared/src/schemas.js`.
 - **Only User 1 edits `shared/`, `server/src/db/`, `server/src/repositories/`, `server/src/services/statusMachine.js`.**

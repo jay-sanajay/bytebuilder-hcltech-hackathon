@@ -38,7 +38,7 @@ including the **parked candidate problems** and their next steps.
 ## Repository layout
 ```
 shared/   Frozen contracts: enums, Zod schemas, error codes, status copy, masking
-server/   Express API: db/, repositories/, services/statusMachine.js, routes/, ai/, validation/, verification/
+server/   Express API: db/ (schema + connection), routes/, middleware/, services/, ai/, validation/, verification/
 client/   React app: api/client.js, pages/customer, pages/reviewer, components/ui
 docs/     Problem framing, design, AI notes, diagrams
 AGENTS.md Rules every AI coding assistant must follow (ownership, contracts, safety)
@@ -51,7 +51,6 @@ npm install
 cp .env.example .env          # keep AI_MODE=mock unless you have a Gemini key
 npm run db:up                 # starts Postgres 16 on localhost:5432
 npm run db:reset              # creates tables (and deletes stored uploads)
-npm run db:seed               # optional: two synthetic DRAFT applications
 npm run dev:server            # API on http://localhost:4000/api/v1
 npm run dev:client            # UI on http://localhost:5173
 ```
@@ -62,14 +61,14 @@ No Docker? Set `DB_DRIVER=pgmem` in `.env` to run on an in-memory database. Data
 npm test                      # runs all server tests; needs no Postgres and no API key (pg-mem + AI_MODE=mock)
 npm run check:secrets         # run before tagging: scans tracked files for keys and .env files
 ```
-Current coverage (backend core): state-machine transitions (valid, invalid and stale updates), the registration,
-consent and status APIs, the error schema, and the shared Zod contracts. Out-of-path cases include invalid input,
-consent given twice, unknown IDs, malformed JSON, and approving a DRAFT.
+Current coverage (shared foundation): `/health`, the central error schema (unknown route, malformed JSON, `501` placeholders)
+and the shared Zod contracts. Each member adds tests for their own area.
 
 ## Implemented vs simulated
 | Part | Status |
 |---|---|
-| Registration, consent, status API, status machine, audit trail | Implemented |
+| Shared foundation: workspaces, Express app, DB schema and connection, `/health`, error handler, contracts | Implemented |
+| Registration, consent, status API, status machine, audit trail | In progress (User 1, `feature/backend-core`); placeholders return `501` |
 | Document upload, validation rules, reviewer APIs | In progress (User 2); placeholders return `501 NOT_IMPLEMENTED` |
 | Gemini extraction | In progress (User 5) |
 | Identity registry check | **Simulated** (`mockRegistry`, always `simulated: true`) |

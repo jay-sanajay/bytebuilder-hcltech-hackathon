@@ -8,8 +8,7 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "test": "vitest run",
-    "db:reset": "node src/db/reset.js",
-    "db:seed": "node src/db/seed.js"
+    "db:reset": "node src/db/reset.js"
   },
   "dependencies": {
     "@google/genai": "^1.30.0",

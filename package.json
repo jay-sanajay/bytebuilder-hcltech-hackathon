@@ -17,7 +17,6 @@
     "test": "npm test --workspace server",
     "db:up": "docker compose up -d db",
     "db:reset": "npm run db:reset --workspace server",
-    "db:seed": "npm run db:seed --workspace server",
     "check:secrets": "node scripts/check-secrets.js"
   },
   "engines": {

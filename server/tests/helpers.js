@@ -1,18 +1,12 @@
 import { createDb } from '../src/db/pool.js';
-import { createRepositories } from '../src/repositories/index.js';
 import { createApp } from '../src/app.js';
 import { config } from '../src/config.js';
 
-export const priya = Object.freeze({
-  fullName: 'Priya Raghavan', dateOfBirth: '1992-03-14', mobile: '9876500001', email: 'priya.demo@example.com'
-});
-
-/** Fresh app over a fresh in-memory database for each test file / test. */
+/** Fresh app over a fresh in-memory database for each test. */
 export async function makeTestApp(overrides = {}) {
   const db = await createDb({ driver: 'pgmem' });
-  const repos = createRepositories(db);
-  const app = createApp({ repos, config: { ...config, isTest: true, reviewerDemoKey: 'test-reviewer-key', ...overrides } });
-  return { app, repos, db };
+  const app = createApp({ db, config: { ...config, isTest: true, reviewerDemoKey: 'test-reviewer-key', ...overrides } });
+  return { app, db };
 }
 
 /** Assert the shared error schema. */

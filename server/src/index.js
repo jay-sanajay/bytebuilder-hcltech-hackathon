@@ -1,14 +1,13 @@
 import fs from 'node:fs';
 import { config } from './config.js';
 import { createDb } from './db/pool.js';
-import { createRepositories } from './repositories/index.js';
 import { createApp } from './app.js';
 
 fs.mkdirSync(config.uploadDir, { recursive: true });
 
 const db = await createDb();
 await db.migrate();
-const app = createApp({ repos: createRepositories(db), config });
+const app = createApp({ db, config });
 
 const server = app.listen(config.port, () => {
   console.log(`SwasthyaSetu API on http://localhost:${config.port}/api/v1 (db=${config.dbDriver}, ai=${config.aiMode})`);
