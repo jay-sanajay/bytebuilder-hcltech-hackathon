@@ -18,7 +18,7 @@ export const config = Object.freeze({
   maxUploadBytes: num(env.MAX_UPLOAD_MB, 5) * 1024 * 1024,
   aiMode: env.AI_MODE === 'gemini' ? 'gemini' : 'mock',
   geminiApiKey: env.GEMINI_API_KEY || '',
-  geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash',
+  geminiModel: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
   aiTimeoutMs: num(env.AI_TIMEOUT_MS, 30000),
   reviewerDemoKey: env.REVIEWER_DEMO_KEY || '',
   uploadRateLimit: num(env.UPLOAD_RATE_LIMIT, 30),
