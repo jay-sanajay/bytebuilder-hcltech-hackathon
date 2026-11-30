@@ -57,6 +57,18 @@ npm run dev:client            # UI on http://localhost:5173
 ```
 No Docker? Set `DB_DRIVER=pgmem` in `.env` to run on an in-memory database. Data is lost on restart.
 
+## Deploy to Render (free tier)
+`render.yaml` is a Render Blueprint that creates a free PostgreSQL database, the API as a web service and the
+client as a static site, all with `AI_MODE=mock`.
+1. In Render, choose **New > Blueprint** and connect this repository (branch `main`).
+2. Apply the blueprint. Render generates `REVIEWER_DEMO_KEY`; read it on the API service's **Environment** tab and use it to unlock the Reviewer View.
+3. If Render renamed a service because its name was taken, set `CLIENT_ORIGIN` on the API and `VITE_API_BASE` on the client to the real `onrender.com` URLs, then redeploy both.
+4. Check `https://<api>.onrender.com/api/v1/health` returns `{"ok":true,"aiMode":"mock","db":"up"}`.
+
+Free-tier limits: the API sleeps after about 15 minutes idle (the first request then takes up to a minute), the free
+database expires after 30 days, and uploaded files live on the API's temporary disk, so they are lost when it restarts.
+Never put `GEMINI_API_KEY` in `render.yaml`; set it only in the Render dashboard if you switch to live Gemini.
+
 ## Tests
 ```bash
 npm test                      # runs all server tests; needs no Postgres and no API key (pg-mem + AI_MODE=mock)
