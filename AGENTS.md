@@ -25,7 +25,7 @@ customer to fix, or sent to a human reviewer. Spec: the master implementation pl
 |---|---|---|
 | User 1: backend core and DB | `feature/backend-core` | root files, `AGENTS.md`, `README.md`, `shared/**`, `server/src/{app,index,config}.js`, `server/src/db/**`, `server/src/repositories/**`, `server/src/middleware/{errorHandler,requestId}.js`, `server/src/routes/applications.js`, `server/src/services/statusMachine.js`, `client/src/{App,main}.jsx`, `client/src/api/**`, `scripts/check-secrets.js`, `server/tests/{statusMachine,applications.api,contracts}.test.js` |
 | User 2: documents, validation, reviewer APIs | `feature/backend-documents` | `server/src/middleware/{upload,demoAuth}.js`, `server/src/routes/{documents,review}.js`, `server/src/services/pipeline.js`, `server/src/validation/**`, `server/src/verification/**`, `docs/diagrams/**`, their own tests |
-| User 3: customer UI and design system | `feature/frontend-customer` | `DESIGN.md`, `client/src/styles/**`, `client/src/components/**`, `client/src/pages/customer/{Landing,Register,Consent,Upload}.jsx` |
+| User 3: customer UI and design system (owns `DESIGN.md`, currently a placeholder) | `feature/frontend-customer` | `DESIGN.md`, `client/src/styles/**`, `client/src/components/**`, `client/src/pages/customer/{Landing,Register,Consent,Upload}.jsx` |
 | User 4: reviewer UI and customer status | `feature/frontend-reviewer` | `client/src/pages/reviewer/**`, `client/src/pages/customer/Status.jsx` |
 | User 5: AI extraction | `feature/ai-ocr` | `server/src/ai/**` (except `clarifyHealthReport.js` until Module B is a go), `scripts/**` (except `check-secrets.js`), `data/synthetic/**`, `docs/ai-*.md`, their own tests |
 
@@ -54,6 +54,8 @@ If you need a file that is not listed, create it inside your own folder. Don't e
 - Commits: `type(scope): summary`, e.g. `feat(validation): add DOB mismatch rule`. Tests live in `server/tests/*.test.js`.
 
 ## 6. Instructions for Claude, Antigravity (Gemini) and other assistants
+Tools in use: Claude for Users 1, 2 and 5; Gemini Antigravity for Users 3 and 4. The same rules apply to every tool.
+
 1. Read this file and the relevant part of `docs/02-design.md` first. State which files you will touch before editing.
 2. Edit only files your user owns (section 3). If a change needs a file owned by someone else, stop and tell your user to coordinate. Don't "fix" it yourself.
 3. Never change `shared/` to make your code compile. Adapt your code to the contract, or ask User 1 for a contract PR.
@@ -66,3 +68,33 @@ If you need a file that is not listed, create it inside your own folder. Don't e
 - Give it this file, the relevant section of `docs/02-design.md`, and the exact files it may touch.
 - Ask for one small task at a time, with its test. Read the diff before you commit. You must be able to explain every line.
 - Record what you delegated and how you checked it in `docs/ai-assisted-engineering.md`.
+
+## 8. Branching and avoiding merge conflicts
+- **Five branches, one per member:** `feature/backend-core` (User 1), `feature/backend-documents` (User 2), `feature/frontend-customer` (User 3),
+  `feature/frontend-reviewer` (User 4), `feature/ai-ocr` (User 5). Work only on your own branch. Never commit to another member's branch.
+- `main` is the shared base. Nobody pushes to `main` directly; changes arrive by pull request. Never force-push, never rewrite history.
+- **Start every session by syncing:** `git fetch origin && git merge origin/main` (merge, not rebase). Do this before you start and before every PR.
+- Conflicts are avoided by ownership: each file has one owner (section 3). Add new files inside your own area. Don't reformat or rename files you don't own.
+- Shared files (`shared/`, `app.js`, `App.jsx`, root `package.json`) change only through a PR from User 1. If you need a new dependency, ask User 1 and add it only to your own workspace's `package.json`.
+- Open a PR into `main` every 45 to 60 minutes. Keep it small, and make sure `npm test` passes first. User 1 reviews and merges with "Create a merge commit".
+- If you hit a conflict in a file you don't own, stop: keep the other version and tell the owner.
+
+## 9. How frontend, backend and AI fit together
+```
+React (client/)  ──fetch via client/src/api/client.js──►  Express routes (server/src/routes/*)
+                                                              │
+   upload route (User 2) → services/pipeline.js (User 2)      │
+        ├─► ai/extractIdDocument.js (User 5)  ← image only, never the declared name/DOB
+        ├─► validation/rules.js (User 2)      ← compares declared vs extracted, pure JS
+        ├─► verification/mockRegistry.js (User 2, SIMULATED)
+        └─► services/statusMachine.js (User 1) ← the only place status changes
+```
+- **Contract first.** Every request and response shape is a Zod schema in `shared/src/schemas.js`. Build to it. Don't invent fields.
+- **User 5 → User 2:** `extractIdDocument(buffer, mime)` returns `{ ok: true, extraction, aiMode }` (valid `ExtractionSchema`) or `{ ok: false, reasonCode: 'AI_UNAVAILABLE' | 'AI_INVALID_OUTPUT', aiMode }`. It never throws for AI failures and works with `AI_MODE=mock` and no key.
+- **User 2 → UI:** the upload response is `UploadDocumentResponse`; the reviewer endpoints return `ReviewQueueResponse`, `ReviewDetailResponse` and `ReviewDecisionResponse`. The customer status endpoint returns `GetApplicationResponse`.
+- **Frontend:** call the API only through `client/src/api/client.js`. Show errors by `error.code`. Follow `DESIGN.md` (owner: User 3) and use `components/ui/*`.
+- **Integration check:** with the API running in `AI_MODE=mock`, the three demos (clean card, DOB mismatch, blurred card) must reach `CHECKS_COMPLETE`, `UNDER_REVIEW` and `ACTION_REQUIRED` respectively.
+
+## 10. Security rules (summary)
+No secrets in git or in the browser; synthetic data only; the AI never decides; uploads checked by magic bytes and size and never served statically;
+reviewer access is a simulated demo key; logs never contain bodies, files or full ID numbers. AI extraction is **not** official identity verification and must never be presented as such.
