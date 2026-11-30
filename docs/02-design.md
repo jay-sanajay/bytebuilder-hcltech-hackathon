@@ -95,6 +95,18 @@ fields: { fullName, dateOfBirth, idNumber, gender } each { value|null, confidenc
 - Security middleware: `helmet`, CORS restricted to `CLIENT_ORIGIN`, a 100 KB JSON body limit, and one central error handler with no stack traces in responses.
 - Secrets live only in the server's `.env`. Run `npm run check:secrets` before every tag.
 
+## AI design (User 5)
+Full note: [`ai-design-note.md`](ai-design-note.md). Results: [`ai-evaluation.md`](ai-evaluation.md).
+
+| Topic | Design |
+|---|---|
+| Role of AI | Gemini reads one synthetic ID image and returns `ExtractionSchema`. It decides nothing |
+| Data and context | The image and a fixed prompt only; never the declared name or date of birth |
+| Guardrails | Schema-constrained request, server-side Zod check, one retry for unusable output, shared deadline, injection screen, unreadable means no values |
+| Human in the loop | AI unavailable or invalid, low confidence or suspected injection leads to `UNDER_REVIEW` (routing by User 2's rules) |
+| Test approach | Automated tests with no key; `node scripts/eval-ai.js` for live results (**not yet run**) |
+| Simulated | `AI_MODE=mock` returns prepared answers for the files in `data/synthetic/`, labelled as simulated |
+
 ## 6. To be completed by other owners
 - Customer journey and screens: User 3 (also writes `DESIGN.md`)
 - Validation rule table, near-match threshold and the diagrams in `docs/diagrams/`: User 2
