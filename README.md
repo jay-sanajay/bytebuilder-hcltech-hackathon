@@ -62,16 +62,17 @@ No Docker? Set `DB_DRIVER=pgmem` in `.env` to run on an in-memory database. Data
 npm test                      # runs all server tests; needs no Postgres and no API key (pg-mem + AI_MODE=mock)
 npm run check:secrets         # run before tagging: scans tracked files for keys and .env files
 ```
-Current coverage (backend core): state-machine transitions (valid, invalid and stale updates), the registration,
-consent and status APIs, the error schema, and the shared Zod contracts. Out-of-path cases include invalid input,
-consent given twice, unknown IDs, malformed JSON, and approving a DRAFT.
+220 server tests in 11 files cover the state machine, the registration, consent, upload, status and reviewer APIs,
+the validation rules, the Gemini extraction module (timeouts, rate limits, invalid JSON, missing key, prompt injection)
+and the shared Zod contracts. Browser end-to-end runs on real Postgres are described in
+[`docs/demo-guide.md`](docs/demo-guide.md).
 
 ## Implemented vs simulated
 | Part | Status |
 |---|---|
 | Registration, consent, status API, status machine, audit trail | Implemented |
-| Document upload, validation rules, reviewer APIs | In progress (User 2); placeholders return `501 NOT_IMPLEMENTED` |
-| Gemini extraction | In progress (User 5) |
+| Document upload, validation rules, reviewer APIs and reviewer UI | Implemented |
+| Gemini extraction | Implemented (`AI_MODE=gemini`); `AI_MODE=mock` reads only the six synthetic cards in `data/synthetic/docs` |
 | Identity registry check | **Simulated** (`mockRegistry`, always `simulated: true`) |
 | Reviewer authentication | **Simulated** (demo key in the `X-Reviewer-Key` header) |
 | Notifications | **Simulated** (shown on screen only) |

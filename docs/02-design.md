@@ -54,12 +54,12 @@ Anything else returns `409 INVALID_STATE_TRANSITION`. The system can never reach
 | `POST /applications` | `{ fullName, dateOfBirth: "YYYY-MM-DD", mobile, email }` | 201 `{ application }` | User 1 | Done |
 | `POST /applications/:id/consent` | `{ consentVersion: "v1", accepted: true }` | 200 `{ application }` | User 1 | Done |
 | `GET /applications/:id` | none | `{ application, customer (masked), latestDocument (masked), events }` | User 1 | Done |
-| `POST /applications/:id/documents` | multipart `file`, `docType` | 200 `{ application, document: { id, extraction, validation, verification, aiMode } }` | User 2 | Placeholder |
-| `GET /review/queue` | `X-Reviewer-Key` header | `{ items: [{ applicationId, customerName, status, reasonCodes, updatedAt }] }` | User 2 | Placeholder |
-| `GET /review/applications/:id` | key | full detail including unmasked extraction | User 2 | Placeholder |
-| `GET /review/applications/:id/documents/:docId/file` | key | file stream | User 2 | Placeholder |
-| `POST /review/applications/:id/decision` | `{ action, note (10+ chars), reviewerName }` | `{ application }` | User 2 | Placeholder |
-| `POST /health-reports` (optional) | multipart `file`, `category: "HEART"` | `{ clarification }` | Module B | Placeholder |
+| `POST /applications/:id/documents` | multipart `file`, `docType` | 200 `{ application, document: { id, extraction, validation, verification, aiMode } }` | User 2 | Done |
+| `GET /review/queue` | `X-Reviewer-Key` header | `{ items: [{ applicationId, customerName, status, reasonCodes, updatedAt }] }` | User 2 | Done |
+| `GET /review/applications/:id` | key | full detail including unmasked extraction | User 2 | Done |
+| `GET /review/applications/:id/documents/:docId/file` | key | file stream | User 2 | Done |
+| `POST /review/applications/:id/decision` | `{ action, note (10+ chars), reviewerName }` | `{ application }` | User 2 | Done |
+| `POST /health-reports` (optional) | multipart `file`, `category: "HEART"` | `{ clarification }` | Module B | Not built (optional) |
 
 `application` = `{ id, status, reasonCodes, uploadAttempts, consentVersion, consentAt, createdAt, updatedAt }`.
 

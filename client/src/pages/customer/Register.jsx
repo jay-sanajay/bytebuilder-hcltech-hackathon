@@ -13,7 +13,7 @@ import { api, ApiError } from '../../api/client.js';
 const DEMO_PERSONAS = {
   priya: {
     fullName: 'Priya Raghavan',
-    dateOfBirth: '1998-05-12',
+    dateOfBirth: '1992-03-14', // matches data/synthetic/docs/01-clear-priya.png
     mobile: '9876543210',
     email: 'priya.raghavan@example.com',
     planType: 'Comprehensive Health Shield',
@@ -21,7 +21,7 @@ const DEMO_PERSONAS = {
   },
   arjun: {
     fullName: 'Arjun Malhotra',
-    dateOfBirth: '1995-08-20',
+    dateOfBirth: '1988-11-20', // card 03 shows a different DOB on purpose
     mobile: '9123456780',
     email: 'arjun.malhotra@example.com',
     planType: 'Family Floater Health Plan',
@@ -29,7 +29,7 @@ const DEMO_PERSONAS = {
   },
   meera: {
     fullName: 'Meera Joshi',
-    dateOfBirth: '1992-11-04',
+    dateOfBirth: '1995-07-21', // matches data/synthetic/scenarios.json (card 05 is blurred)
     mobile: '9988776655',
     email: 'meera.joshi@example.com',
     planType: 'Comprehensive Health Shield',

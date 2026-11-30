@@ -176,6 +176,11 @@ export default function Status() {
                     <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-main)', marginTop: '2px' }}>
                       {reasonCodes.map((code) => reasonCopy[code] || code).join(' ')}
                     </div>
+                    {events[events.length - 1]?.actorRole === 'REVIEWER' && latestReviewerNote && (
+                      <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-main)', marginTop: '6px' }}>
+                        Reviewer note: &ldquo;{latestReviewerNote}&rdquo;
+                      </div>
+                    )}
                   </div>
 
                   <Link to={`/apply/${id}/upload`} style={{ textDecoration: 'none' }}>
