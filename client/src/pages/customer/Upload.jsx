@@ -61,8 +61,12 @@ export default function Upload() {
         if (isMounted) {
           setApplicationData(data);
           // If in draft, redirect back to consent
-          if (data?.application?.status === 'DRAFT') {
+          const current = data?.application?.status;
+          if (current === 'DRAFT') {
             navigate(`/apply/${id}/consent`);
+          } else if (current && current !== 'CONSENT_GIVEN' && current !== 'ACTION_REQUIRED') {
+            // Uploads are allowed only in these two states; show the status page instead.
+            navigate(`/apply/${id}/status`, { replace: true });
           }
         }
       } catch (err) {
@@ -316,13 +320,13 @@ export default function Upload() {
           <Card style={{ marginBottom: 'var(--space-8)' }}>
             <CardHeader>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-                <CardTitle>2. Health Underwriting Documents (Optional)</CardTitle>
+                <CardTitle>2. Health Underwriting Documents (Not in this prototype)</CardTitle>
                 <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-text-muted)', backgroundColor: 'var(--color-surface-subtle)', padding: '2px 8px', borderRadius: 'var(--radius-sm)' }}>
-                  OPTIONAL
+                  NOT AVAILABLE
                 </span>
               </div>
               <CardDescription>
-                Attach financial proof or diagnostic medical checkup reports if required for your policy sum-insured.
+                Not part of this prototype: these fields are disabled, and only the identity document above is uploaded and checked.
               </CardDescription>
             </CardHeader>
 
@@ -358,6 +362,7 @@ export default function Upload() {
                   <input
                     type="file"
                     accept=".pdf,.png,.jpg"
+                    disabled
                     onChange={(e) => setSalaryFile(e.target.files?.[0] || null)}
                     style={{ fontSize: '12px', marginTop: '4px' }}
                   />
@@ -387,6 +392,7 @@ export default function Upload() {
                   <input
                     type="file"
                     accept=".pdf,.png,.jpg"
+                    disabled
                     onChange={(e) => setMedicalFile(e.target.files?.[0] || null)}
                     style={{ fontSize: '12px', marginTop: '4px' }}
                   />

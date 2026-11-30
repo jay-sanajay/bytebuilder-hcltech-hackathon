@@ -80,7 +80,7 @@ export default function Register() {
       newErrors.fullName = 'Please enter your full name (at least 2 letters)';
     } else if (trimmedName.length > 100) {
       newErrors.fullName = 'Full name must be under 100 characters';
-    } else if (!/^[\p{L} .'-]+$/u.test(trimmedName)) {
+    } else if (!/^[\p{L}\p{M} .'-]+$/u.test(trimmedName)) {
       newErrors.fullName = 'Use letters, spaces, apostrophes, dots or hyphens only';
     }
 

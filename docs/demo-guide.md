@@ -9,7 +9,7 @@ npm install
 cp .env.example .env
 # Edit .env:
 #   REVIEWER_DEMO_KEY=<choose a demo key>   (an empty key locks the reviewer view)
-#   AI_MODE=gemini and GEMINI_API_KEY=<key> for live Gemini, or AI_MODE=mock (see section 4)
+#   AI_MODE=gemini and set GEMINI_API_KEY to your key for live Gemini, or AI_MODE=mock (see section 4)
 npm run db:up        # Postgres 16 in Docker on localhost:5432
 npm run db:reset     # fresh tables, deletes stored uploads
 npm run dev:server   # API  http://localhost:4000/api/v1
@@ -45,3 +45,7 @@ If the network or the key fails during the demo, restart the server with `AI_MOD
 
 ## 5. Reset between rehearsals
 `npm run db:reset` clears all applications and stored uploads.
+
+## 6. Upload rate limit during rehearsals
+Uploads are limited to 30 per IP address every 15 minutes (`UPLOAD_RATE_LIMIT`). After many rehearsal runs the app shows
+"Too many requests. Please wait and try again." Restart the server (the counter is in memory) before the real demo.
