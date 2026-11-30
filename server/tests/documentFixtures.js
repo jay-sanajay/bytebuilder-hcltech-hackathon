@@ -1,5 +1,34 @@
 // User 2: synthetic test fixtures for the document pipeline. Fictional people and SYN- numbers only.
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { ExtractionSchema } from '@swasthya/shared';
+import { createDb } from '../src/db/pool.js';
+import { createRepositories } from '../src/repositories/index.js';
+import { createApp } from '../src/app.js';
+import { config } from '../src/config.js';
+
+export const REVIEWER_KEY = 'test-reviewer-key';
+const tempDirs = [];
+
+/** Fresh app over a fresh in-memory DB and a fresh temp upload folder. `services` can inject a stub extractor. */
+export async function makeDocsApp({ overrides = {}, services } = {}) {
+  const db = await createDb({ driver: 'pgmem' });
+  const repos = createRepositories(db);
+  const uploadDir = await fs.mkdtemp(path.join(os.tmpdir(), 'swasthya-uploads-'));
+  tempDirs.push(uploadDir);
+  const app = createApp({
+    repos,
+    config: { ...config, isTest: true, reviewerDemoKey: REVIEWER_KEY, uploadDir, ...overrides },
+    services
+  });
+  return { app, repos, uploadDir };
+}
+
+/** Remove every temp upload folder created by makeDocsApp. */
+export async function cleanupUploadDirs() {
+  await Promise.all(tempDirs.splice(0).map((d) => fs.rm(d, { recursive: true, force: true })));
+}
 
 export const priyaDeclared = Object.freeze({ fullName: 'Priya Raghavan', dateOfBirth: '1992-03-14' });
 
