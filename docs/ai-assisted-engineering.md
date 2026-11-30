@@ -11,3 +11,12 @@ Each member adds their own entries: what was delegated, the context and limits g
 | Reviewer APIs and demo-key middleware | Response contracts in `shared/src/schemas.js`; simulated auth only | 19 API tests incl. missing/wrong key, cross-application file access, short notes, double decisions | One core test (User 1) asserts `/review/queue` returns 501; it now returns 403/200 and needs User 1 to update it |
 
 Not delegated: choice of thresholds and routing (reviewed by the team), and any change to `shared/` contracts.
+
+## User 5: AI extraction (Claude Code)
+
+| Delegated | Context and limits given | How it was checked | What went wrong / was changed |
+|---|---|---|---|
+| Extraction module, synthetic cards, tests, evaluation script and AI notes, in one task | User 5 brief, `AGENTS.md`, shared contracts, User 2's code read-only; only User 5 files; no new dependencies | Automated tests with no key; disabling the injection screen on purpose made 5 tests fail; all six cards run through the upload pipeline in mock mode; synthetic images viewed | Found that the default Gemini model is due for shutdown; cards are rendered with local Chrome to avoid adding a package. Live Gemini is untested |
+
+Human review of the code by User 5: **pending**.
+

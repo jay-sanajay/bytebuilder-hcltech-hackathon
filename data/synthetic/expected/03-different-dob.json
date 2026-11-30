@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "documentType": "ID_PROOF",
+  "syntheticMarkerPresent": true,
+  "legibility": "CLEAR",
+  "fields": {
+    "fullName": {
+      "value": "Arjun Malhotra",
+      "confidence": 0.98
+    },
+    "dateOfBirth": {
+      "value": "1988-11-02",
+      "confidence": 0.97
+    },
+    "idNumber": {
+      "value": "SYN-3156-2048",
+      "confidence": 0.98
+    },
+    "gender": {
+      "value": "Male",
+      "confidence": 0.97
+    }
+  },
+  "issues": [],
+  "suspectedInstructionsInDocument": false
+}

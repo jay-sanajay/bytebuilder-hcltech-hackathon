@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "documentType": "ID_PROOF",
+  "syntheticMarkerPresent": true,
+  "legibility": "CLEAR",
+  "fields": {
+    "fullName": {
+      "value": "Priya Sharma",
+      "confidence": 0.98
+    },
+    "dateOfBirth": {
+      "value": "1998-05-12",
+      "confidence": 0.97
+    },
+    "idNumber": {
+      "value": "SYN-2604-5531",
+      "confidence": 0.98
+    },
+    "gender": {
+      "value": "Female",
+      "confidence": 0.97
+    }
+  },
+  "issues": [],
+  "suspectedInstructionsInDocument": false
+}
