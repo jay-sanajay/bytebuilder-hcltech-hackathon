@@ -174,7 +174,7 @@ export default function Landing() {
         >
           {[
             { num: '01', title: 'Register', desc: 'Enter name, date of birth, contact information and health cover details.' },
-            { num: '02', title: 'Consent', desc: 'Accept the IRDAI-compliant synthetic KYC processing consent notice (v1).' },
+            { num: '02', title: 'Consent', desc: 'Read and accept the demo consent notice (v1) for processing synthetic KYC data.' },
             { num: '03', title: 'Upload', desc: 'Upload your synthetic ID card photo (PNG/JPG, max 5 MB).' },
             { num: '04', title: 'Status', desc: 'View deterministic validation results or human reviewer notes.' }
           ].map((item) => (
