@@ -6,5 +6,5 @@ import path from 'node:path';
 export default defineConfig({
   plugins: [react()],
   envDir: path.resolve(import.meta.dirname, '..'),
-  server: { port: 5173 }
+  server: { port: 5173, host: true }
 });
