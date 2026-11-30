@@ -1,0 +1,13 @@
+# AI-assisted engineering log
+
+Each member adds their own entries: what was delegated, the context and limits given, how the result was checked, and what went wrong.
+
+## User 2: documents, validation and reviewer APIs (Claude Code)
+
+| Delegated | Context and limits given | How it was checked | What went wrong / was changed |
+|---|---|---|---|
+| Validation rules, name matching, simulated registry | Challenge brief, master plan, `AGENTS.md`, `docs/02-design.md`, frozen `shared/` contracts; only User 2's files (AGENTS.md section 3); no new dependencies; AI must never decide | 40 unit tests incl. injection, low confidence, age range and attempt limit; every result parsed with `ValidationResultSchema` | First version called the simulated registry when the DOB was missing, which turned a customer-fixable case into a review. Caught by an API test; registry now runs only when name, DOB and ID are present |
+| Upload middleware, pipeline, documents route | Extractor contract from AGENTS.md section 9; status changes only via `statusMachine.transition` | 27 API tests with a stub extractor (clean, mismatch, blurred, injection, AI down/invalid/throws/hangs, 409/413/415/400/404/429); live smoke test with `DB_DRIVER=pgmem` | Defensive handling added for an extractor that breaks its contract (throws, hangs, malformed output) |
+| Reviewer APIs and demo-key middleware | Response contracts in `shared/src/schemas.js`; simulated auth only | 19 API tests incl. missing/wrong key, cross-application file access, short notes, double decisions | One core test (User 1) asserts `/review/queue` returns 501; it now returns 403/200 and needs User 1 to update it |
+
+Not delegated: choice of thresholds and routing (reviewed by the team), and any change to `shared/` contracts.

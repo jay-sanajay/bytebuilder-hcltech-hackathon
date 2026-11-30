@@ -100,3 +100,38 @@ fields: { fullName, dateOfBirth, idNumber, gender } each { value|null, confidenc
 - Validation rule table, near-match threshold and the diagrams in `docs/diagrams/`: User 2
 - AI design (prompt, guardrails, failure modes, evaluation): User 5
 - Reviewer workflow and human-in-the-loop points: User 4
+
+## 7. Document pipeline and validation rules (User 2)
+Diagrams: [`docs/diagrams/document-pipeline.md`](diagrams/document-pipeline.md) (Mermaid source; export to PNG for the final submission).
+
+**Pipeline** (`server/src/services/pipeline.js`), synchronous, one upload per request:
+1. Route checks the application exists and is `CONSENT_GIVEN` or `ACTION_REQUIRED` **before** the file is read (`DRAFT` → 409 `CONSENT_REQUIRED`).
+2. `middleware/upload.js`: one file in field `file`, held in memory, max `MAX_UPLOAD_MB`. Type decided by magic bytes (PNG signature + `IHDR`, JPEG `FF D8 FF`); anything else → 415, even if renamed `.png`. PDF is not accepted in this prototype (Assumption: cards are images).
+3. File written to `UPLOAD_DIR/<uuid>.<ext>` with mode `0600`; only the file name is stored in `documents.storage_path`. Files are never served statically; reviewers read them through the keyed file endpoint.
+4. `CUSTOMER` transition → `PROCESSING` (attempt counter +1).
+5. `extractIdDocument(buffer, mimeType, { timeoutMs })` receives **the image only**. The pipeline also enforces its own timeout, catches throws and re-parses the result with `ExtractionSchema`. Any failure → `AI_UNAVAILABLE` or `AI_INVALID_OUTPUT` → `UNDER_REVIEW`; the request itself still succeeds.
+6. Simulated registry (`verification/mockRegistry.js`) is called only for a readable ID document with name, DOB and a well-formed `SYN-####-####` number. Always labelled `simulated: true`.
+7. `runRules(declared, extraction, registry)` → `applyAttemptLimit` → `documents` row → `SYSTEM` transition to the outcome. Any unexpected error after step 4 moves the case to `UNDER_REVIEW` so it is never stuck in `PROCESSING`.
+
+**Rules** (`server/src/validation/rules.js`, rules version `1.0`, pure functions)
+
+| Rule | PASS when | Otherwise | Reason code | Route | Label |
+|---|---|---|---|---|---|
+| `INJECTION_SCREEN` | model flag false and no instruction-like text in fields/issues (server regex) | FAIL | `SUSPECTED_INJECTION` | Review | Assumption: regex list is a heuristic |
+| `LEGIBILITY` | `CLEAR` | `UNREADABLE` FAIL / `PARTIAL` WARN | `UNREADABLE` / `LOW_CONFIDENCE` | Customer / Review | Assumption |
+| `DOC_TYPE` | `ID_PROOF` | FAIL | `WRONG_DOC_TYPE` | Customer | Given (one ID document) |
+| `REQUIRED_FIELDS` | name, DOB and ID number all present | FAIL | `MISSING_FIELD` | Customer | Assumption |
+| `FIELD_CONFIDENCE` | every present required field ≥ 0.7 | WARN | `LOW_CONFIDENCE` | Review | Hypothesis: threshold to be tuned with `eval:ai` |
+| `NAME_MATCH` | identical after normalisation | WARN (initials, extra middle initial, reordered, similarity ≥ 0.85) / FAIL | `NAME_PARTIAL_MATCH` / `NAME_MISMATCH` | Review | Hypothesis: 0.85 threshold |
+| `DOB_MATCH` | equal after normalising ISO or day-first dates | FAIL / WARN if not a date | `DOB_MISMATCH` / `LOW_CONFIDENCE` | Review | Assumption: day-first Indian format |
+| `ID_FORMAT` | `^SYN-\d{4}-\d{4}$` | FAIL | `INVALID_ID_FORMAT` | Review | Given (synthetic IDs only) |
+| `AGE_RANGE` | declared age 18 to 65 | FAIL | `UNDERAGE_OR_OVERAGE` | Review | Assumption, not a real insurer rule |
+| `REGISTRY_CHECK` | simulated record matches the card | FAIL | `REGISTRY_NOT_FOUND` / `REGISTRY_MISMATCH` | Review | Simulated |
+| `UPLOAD_ATTEMPTS` | added on the 3rd customer-fixable failure | FAIL | `MAX_ATTEMPTS` | Review | Assumption |
+
+- Name normalisation: strip accents, upper-case, drop apostrophes, punctuation to spaces, remove honorifics (Mr, Mrs, Ms, Dr, Shri, Smt, Kumari ...).
+- If the document is `UNREADABLE` or not an ID document, field comparisons are skipped (they would only add noise); the injection screen always runs.
+- **Overall**: any non-customer-fixable reason → `REVIEW`; else any of `UNREADABLE`, `MISSING_FIELD`, `WRONG_DOC_TYPE` → `ACTION_REQUIRED`; else `PASS`. Review wins so a suspicious upload is always seen by a person. Nothing automatic can reach `NOT_PROCEEDING`.
+- Reviewer `REQUEST_INFO` resets the upload-attempt counter so the customer gets three fresh attempts.
+
+**Known limitations:** name matching is Latin-script only; the injection regex is a heuristic backstop to the model's flag; the registry holds five fictional people; the demo reviewer key is shared and simulated, and application access is by unguessable UUID only.
