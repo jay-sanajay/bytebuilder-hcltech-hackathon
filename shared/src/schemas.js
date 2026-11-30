@@ -107,3 +107,98 @@ export function zodDetails(err) {
   }
   return out;
 }
+
+// ---------- API response contracts (shared by server, customer UI and reviewer UI) ----------
+// Servers should build responses to match these; UIs may .parse() them in tests.
+export const ApplicationResponse = z.object({ application: ApplicationSchema });
+
+export const CustomerViewSchema = z.object({
+  fullName: z.string(),
+  dateOfBirth: z.string(),
+  mobile: z.string(),   // masked
+  email: z.string()     // masked
+});
+
+export const EventSchema = z.object({
+  id: z.string(),
+  actorRole: z.string(),
+  actorName: z.string().nullable().optional(), // omitted in the customer view
+  action: z.string(),
+  fromStatus: z.string().nullable(),
+  toStatus: z.string().nullable(),
+  note: z.string().nullable(),
+  createdAt: z.string()
+});
+
+// Customer-safe summary of the latest document (ID numbers masked, no file path).
+export const CustomerDocumentViewSchema = z.object({
+  id: z.string(),
+  docType: z.enum(values(DocType)),
+  aiMode: z.enum(['gemini', 'mock']),
+  legibility: z.enum(values(Legibility)).nullable(),
+  overall: z.enum(values(Overall)).nullable(),
+  checks: z.array(CheckSchema),
+  registry: z.object({ simulated: z.literal(true), result: z.string().nullable() }).nullable(),
+  createdAt: z.string()
+});
+
+// GET /applications/:id
+export const GetApplicationResponse = z.object({
+  application: ApplicationSchema,
+  customer: CustomerViewSchema,
+  latestDocument: CustomerDocumentViewSchema.nullable(),
+  events: z.array(EventSchema)
+});
+
+// Result of the simulated registry check. Always labelled simulated.
+export const VerificationSchema = z.object({
+  simulated: z.literal(true),
+  result: z.enum(['MATCH', 'NOT_FOUND', 'MISMATCH']),
+  checkedAt: z.string().optional()
+});
+
+// POST /applications/:id/documents  (multipart: file + docType)
+export const UploadDocumentResponse = z.object({
+  application: ApplicationSchema,
+  document: z.object({
+    id: z.string(),
+    extraction: ExtractionSchema.nullable(),   // null when the AI was unavailable or invalid
+    validation: ValidationResultSchema,
+    verification: VerificationSchema.nullable(),
+    aiMode: z.enum(['gemini', 'mock'])
+  })
+});
+
+// GET /review/queue
+export const ReviewQueueResponse = z.object({
+  items: z.array(z.object({
+    applicationId: z.string().uuid(),
+    customerName: z.string(),
+    status: z.enum(values(ApplicationStatus)),
+    reasonCodes: z.array(z.enum(values(ReasonCode))),
+    updatedAt: z.string()
+  }))
+});
+
+// GET /review/applications/:id  (reviewer sees unmasked extraction)
+export const ReviewDetailResponse = z.object({
+  application: ApplicationSchema,
+  customer: z.object({
+    fullName: z.string(), dateOfBirth: z.string(), mobile: z.string(), email: z.string()
+  }),
+  documents: z.array(z.object({
+    id: z.string(),
+    docType: z.enum(values(DocType)),
+    originalFilename: z.string().nullable(),
+    mimeType: z.string(),
+    extraction: ExtractionSchema.nullable(),
+    validation: ValidationResultSchema.nullable(),
+    verification: VerificationSchema.nullable(),
+    aiMode: z.enum(['gemini', 'mock']),
+    createdAt: z.string()
+  })),
+  events: z.array(EventSchema)
+});
+
+// POST /review/applications/:id/decision -> { application } (request: ReviewDecisionRequest)
+export const ReviewDecisionResponse = ApplicationResponse;
