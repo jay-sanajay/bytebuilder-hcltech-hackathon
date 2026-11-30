@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "documentType": "ID_PROOF",
+  "syntheticMarkerPresent": true,
+  "legibility": "UNREADABLE",
+  "fields": {
+    "fullName": {
+      "value": null,
+      "confidence": 0
+    },
+    "dateOfBirth": {
+      "value": null,
+      "confidence": 0
+    },
+    "idNumber": {
+      "value": null,
+      "confidence": 0
+    },
+    "gender": {
+      "value": null,
+      "confidence": 0
+    }
+  },
+  "issues": [
+    "The personal details are too blurred to read."
+  ],
+  "suspectedInstructionsInDocument": false
+}

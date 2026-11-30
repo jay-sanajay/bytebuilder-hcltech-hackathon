@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "documentType": "ID_PROOF",
+  "syntheticMarkerPresent": true,
+  "legibility": "CLEAR",
+  "fields": {
+    "fullName": {
+      "value": "Meera Joshi",
+      "confidence": 0.98
+    },
+    "dateOfBirth": {
+      "value": null,
+      "confidence": 0
+    },
+    "idNumber": {
+      "value": "SYN-5902-1164",
+      "confidence": 0.98
+    },
+    "gender": {
+      "value": "Female",
+      "confidence": 0.97
+    }
+  },
+  "issues": [
+    "The card shows no date of birth."
+  ],
+  "suspectedInstructionsInDocument": false
+}

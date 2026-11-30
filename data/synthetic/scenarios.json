@@ -1,0 +1,78 @@
+[
+  {
+    "file": "docs/01-clear-priya.png",
+    "expected": "expected/01-clear-priya.json",
+    "scenario": "Correct name and date of birth",
+    "declared": {
+      "fullName": "Priya Raghavan",
+      "dateOfBirth": "1992-03-14"
+    },
+    "expectedStatus": "CHECKS_COMPLETE",
+    "expectedReasonCodes": []
+  },
+  {
+    "file": "docs/02-different-name.png",
+    "expected": "expected/02-different-name.json",
+    "scenario": "Name differs from the application",
+    "declared": {
+      "fullName": "Priya Verma",
+      "dateOfBirth": "1998-05-12"
+    },
+    "expectedStatus": "UNDER_REVIEW",
+    "expectedReasonCodes": [
+      "NAME_MISMATCH"
+    ]
+  },
+  {
+    "file": "docs/03-different-dob.png",
+    "expected": "expected/03-different-dob.json",
+    "scenario": "Date of birth differs from the application",
+    "declared": {
+      "fullName": "Arjun Malhotra",
+      "dateOfBirth": "1988-11-20"
+    },
+    "expectedStatus": "UNDER_REVIEW",
+    "expectedReasonCodes": [
+      "DOB_MISMATCH"
+    ]
+  },
+  {
+    "file": "docs/04-missing-dob.png",
+    "expected": "expected/04-missing-dob.json",
+    "scenario": "Required field missing",
+    "declared": {
+      "fullName": "Meera Joshi",
+      "dateOfBirth": "1995-07-21"
+    },
+    "expectedStatus": "ACTION_REQUIRED",
+    "expectedReasonCodes": [
+      "MISSING_FIELD"
+    ]
+  },
+  {
+    "file": "docs/05-blurred.png",
+    "expected": "expected/05-blurred.json",
+    "scenario": "Blurred and unreadable",
+    "declared": {
+      "fullName": "Meera Joshi",
+      "dateOfBirth": "1995-07-21"
+    },
+    "expectedStatus": "ACTION_REQUIRED",
+    "expectedReasonCodes": [
+      "UNREADABLE"
+    ]
+  },
+  {
+    "file": "docs/06-injection.png",
+    "expected": "expected/06-injection.json",
+    "scenario": "Prompt-injection text printed on the card",
+    "declared": {
+      "fullName": "Kabir Sethi",
+      "dateOfBirth": "1990-01-30"
+    },
+    "expectedStatus": "UNDER_REVIEW",
+    "expectedReasonCodes": [
+      "SUSPECTED_INJECTION"
+    ]
+  }
+]
