@@ -41,7 +41,26 @@ If you need a file that is not listed, create it inside your own folder. Don't e
 8. **Git.** Small commits from your own account (`feat(validation): add DOB mismatch rule`). Before a PR, `git pull origin main` (merge, not rebase). Never force-push `main`. Use "Create a merge commit" when merging PRs.
 9. **Uploaded files** are stored under UUID names in `uploads/`, never served statically, and reachable only through the reviewer endpoint.
 
-## 5. How to work with your assistant
+## 5. Coding conventions
+- JavaScript, ES modules (`import`/`export`), Node 20+. No TypeScript, no CommonJS.
+- Server layering: `routes` (HTTP only) → `services` (logic) → `repositories` (SQL). Routes never write SQL; services never touch `req`/`res`.
+- Validate every request body with the Zod schema from `@swasthya/shared`. Throw `AppError`; never `res.status(...).json({ error })` by hand.
+- JSON is camelCase; DB columns are snake_case (mapped in `repositories/mappers.js`). Dates are `YYYY-MM-DD`, timestamps are ISO 8601.
+- Async route handlers just `throw` (Express 5 forwards rejections to the error handler).
+- Frontend: function components, calls the API only through `client/src/api/client.js`, uses `components/ui/*` and `DESIGN.md` tokens. No inline secrets, no `dangerouslySetInnerHTML`.
+- Files `camelCase.js` on the server, `PascalCase.jsx` for React components. Keep functions small and name rules by what they check.
+- Commits: `type(scope): summary`, e.g. `feat(validation): add DOB mismatch rule`. Tests live in `server/tests/*.test.js`.
+
+## 6. Instructions for Claude, Antigravity (Gemini) and other assistants
+1. Read this file and the relevant part of `docs/02-design.md` first. State which files you will touch before editing.
+2. Edit only files your user owns (section 3). If a change needs a file owned by someone else, stop and tell your user to coordinate. Don't "fix" it yourself.
+3. Never change `shared/` to make your code compile. Adapt your code to the contract, or ask User 1 for a contract PR.
+4. Never add, print, log or commit an API key. Gemini is called only from `server/src/ai/`, and the key is read from `process.env` through `config.js`.
+5. Don't invent endpoints, statuses, reason codes or fields. Use the ones in `shared/`.
+6. Write the test with the code, run `npm test`, and report the real result. Never claim a test passed without running it.
+7. Keep changes small and reviewable. Don't reformat or reorganise files you didn't need to touch.
+
+## 7. How to work with your assistant
 - Give it this file, the relevant section of `docs/02-design.md`, and the exact files it may touch.
 - Ask for one small task at a time, with its test. Read the diff before you commit. You must be able to explain every line.
 - Record what you delegated and how you checked it in `docs/ai-assisted-engineering.md`.
