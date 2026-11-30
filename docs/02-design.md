@@ -51,9 +51,9 @@ Anything else returns `409 INVALID_STATE_TRANSITION`. The system can never reach
 | Method and path | Request | Success | Owner | State |
 |---|---|---|---|---|
 | `GET /health` | none | `{ ok, aiMode, db }` | User 1 | Done |
-| `POST /applications` | `{ fullName, dateOfBirth: "YYYY-MM-DD", mobile, email }` | 201 `{ application }` | User 1 | In progress (`feature/backend-core`) |
-| `POST /applications/:id/consent` | `{ consentVersion: "v1", accepted: true }` | 200 `{ application }` | User 1 | In progress (`feature/backend-core`) |
-| `GET /applications/:id` | none | `{ application, customer (masked), latestDocument (masked), events }` | User 1 | In progress (`feature/backend-core`) |
+| `POST /applications` | `{ fullName, dateOfBirth: "YYYY-MM-DD", mobile, email }` | 201 `{ application }` | User 1 | Done |
+| `POST /applications/:id/consent` | `{ consentVersion: "v1", accepted: true }` | 200 `{ application }` | User 1 | Done |
+| `GET /applications/:id` | none | `{ application, customer (masked), latestDocument (masked), events }` | User 1 | Done |
 | `POST /applications/:id/documents` | multipart `file`, `docType` | 200 `{ application, document: { id, extraction, validation, verification, aiMode } }` | User 2 | Placeholder |
 | `GET /review/queue` | `X-Reviewer-Key` header | `{ items: [{ applicationId, customerName, status, reasonCodes, updatedAt }] }` | User 2 | Placeholder |
 | `GET /review/applications/:id` | key | full detail including unmasked extraction | User 2 | Placeholder |

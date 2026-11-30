@@ -10,8 +10,6 @@ deterministic JavaScript rules compare them with what the customer declared → 
 customer to fix, or sent to a human reviewer. Spec: the master implementation plan and `docs/02-design.md`.
 
 ## 2. Contracts are frozen
-> `main` holds only the shared foundation. User 1's repositories, `statusMachine.js`, application/consent routes and seed script live on `feature/backend-core` until merged.
-
 - `shared/src/` (enums, Zod schemas, error codes, status copy, masking) is the single source of truth.
 - API prefix is `/api/v1`. Request/response shapes are in `docs/02-design.md` and `shared/src/schemas.js`.
 - **Only User 1 edits `shared/`, `server/src/db/`, `server/src/repositories/`, `server/src/services/statusMachine.js`.**
@@ -23,11 +21,26 @@ customer to fix, or sent to a human reviewer. Spec: the master implementation pl
 ## 3. File ownership
 | Owner | Branch | May edit |
 |---|---|---|
-| User 1: backend core and DB | `feature/backend-core` | root files, `AGENTS.md`, `README.md`, `shared/**`, `server/src/{app,index,config}.js`, `server/src/db/**`, `server/src/repositories/**`, `server/src/middleware/{errorHandler,requestId}.js`, `server/src/routes/applications.js`, `server/src/services/statusMachine.js`, `client/src/{App,main}.jsx`, `client/src/api/**`, `scripts/check-secrets.js`, `server/tests/{statusMachine,applications.api,contracts}.test.js` |
+| User 1: backend core and DB | `feature/backend-core` | root files, `AGENTS.md`, `README.md`, `shared/**`, `server/src/{app,index,config}.js`, `server/src/db/**`, `server/src/repositories/**`, `server/src/middleware/{errorHandler,requestId}.js`, `server/src/routes/applications.js`, `server/src/services/statusMachine.js`, `client/src/{App,main}.jsx`, `client/src/pages/NotFound.jsx`, `client/{package.json,vite.config.js,index.html}`, `server/{package.json,vitest.config.js}`, `client/src/api/**`, `scripts/check-secrets.js`, `server/tests/{statusMachine,applications.api,contracts}.test.js` |
 | User 2: documents, validation, reviewer APIs | `feature/backend-documents` | `server/src/middleware/{upload,demoAuth}.js`, `server/src/routes/{documents,review}.js`, `server/src/services/pipeline.js`, `server/src/validation/**`, `server/src/verification/**`, `docs/diagrams/**`, their own tests |
 | User 3: customer UI and design system (owns `DESIGN.md`, currently a placeholder) | `feature/frontend-customer` | `DESIGN.md`, `client/src/styles/**`, `client/src/components/**`, `client/src/pages/customer/{Landing,Register,Consent,Upload}.jsx` |
 | User 4: reviewer UI and customer status | `feature/frontend-reviewer` | `client/src/pages/reviewer/**`, `client/src/pages/customer/Status.jsx` |
 | User 5: AI extraction | `feature/ai-ocr` | `server/src/ai/**` (except `clarifyHealthReport.js` until Module B is a go), `scripts/**` (except `check-secrets.js`), `data/synthetic/**`, `docs/ai-*.md`, their own tests |
+
+**Shared and documentation files**
+| File | Owner |
+|---|---|
+| `README.md` (team table, setup, implemented vs simulated, limitations) | User 1 (others send their section to User 1) |
+| `docs/01-problem-framing.md` | User 4 (proposed; confirm in team chat) |
+| `docs/02-design.md` | User 1 owns the contracts, data model and status sections. Others add their own sections only: User 2 (validation rules, diagrams), User 3 (journey, UI), User 4 (reviewer workflow), User 5 (AI design) |
+| `docs/ai-design-note.md`, `docs/ai-evaluation.md` | User 5 |
+| `docs/ai-assisted-engineering.md` | Everyone adds their own entries |
+| Module B (`routes/healthReports.js`, `ai/clarifyHealthReport.js`, health pages) | Unassigned until the go/no-go after the core workflow works; then User 4 by default |
+| `docs/test-summary.md` | User 1 (collects results from everyone) |
+| `DESIGN.md` | User 3 (placeholder for now) |
+| `data/synthetic/**` | User 5 |
+| `server/tests/` | Each member owns the test files for their own area. User 1 owns `helpers.js` and may extend it; ask first if you need a change |
+| `uploads/` | Runtime only, never committed |
 
 Placeholder files already exist for every route, service and page. Fill in **your** placeholder; keep its exported name and signature.
 If you need a file that is not listed, create it inside your own folder. Don't edit another member's file. Ask them instead.

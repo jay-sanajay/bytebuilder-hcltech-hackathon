@@ -15,10 +15,10 @@ import { createHealthReportsRouter } from './routes/healthReports.js';
  *
  * Each workstream owns its own router file; this file only mounts them (see AGENTS.md).
  *
- * @param {{ db: Awaited<ReturnType<import('./db/pool.js').createDb>>,
+ * @param {{ repos: ReturnType<import('./repositories/index.js').createRepositories>,
  *           config?: typeof defaultConfig, services?: object }} deps
  */
-export function createApp({ db, config = defaultConfig, services = {} }) {
+export function createApp({ repos, config = defaultConfig, services = {} }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -33,13 +33,13 @@ export function createApp({ db, config = defaultConfig, services = {} }) {
   }));
   app.use(express.json({ limit: '100kb' }));
 
-  const deps = { db, config, services };
+  const deps = { repos, config, services };
   const api = express.Router();
 
   api.get('/health', async (req, res) => {
-    res.json({ ok: true, aiMode: config.aiMode, db: (await db.ping()) ? 'up' : 'down' });
+    res.json({ ok: true, aiMode: config.aiMode, db: (await repos.db.ping()) ? 'up' : 'down' });
   });
-  api.use(createApplicationsRouter(deps));   // User 1: backend core (placeholder on main, built on feature/backend-core)
+  api.use(createApplicationsRouter(deps));   // User 1: backend core
   api.use(createDocumentsRouter(deps));      // User 2: documents + pipeline
   api.use(createReviewRouter(deps));         // User 2: reviewer APIs
   api.use(createHealthReportsRouter(deps));  // Optional Module B
