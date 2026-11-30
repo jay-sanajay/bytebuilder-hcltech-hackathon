@@ -20,3 +20,11 @@ Not delegated: choice of thresholds and routing (reviewed by the team), and any 
 
 Human review of the code by User 5: **pending**.
 
+## User 4: reviewer UI, customer status and problem framing (Antigravity)
+
+| Delegated | Context and limits given | How it was checked | What went wrong / was changed |
+|---|---|---|---|
+| Reviewer Queue & Detail UI (`ReviewQueue.jsx`, `ReviewDetail.jsx`), Customer Status fix (`Status.jsx`), Problem Framing (`01-problem-framing.md`), Design section (`02-design.md`) | `AGENTS.md` ownership & security rules, `DESIGN.md` tokens and `components/ui/*` only, frozen `shared/` contracts, `docs/02-design.md`; no edits to User 1/2/3/5 files; no new packages; no hardcoded keys | Inspected all `shared/src/*`, `server/src/routes/{applications,review}.js`, and `client/src/components/ui/*` contracts; ran `npm test` (216 tests), `npm run build`, and `npm run check:secrets` after edits | Caught two integration issues: (1) `Status.jsx` read `latestDoc.validation.checks` instead of `latestDoc.checks` from `CustomerDocumentViewSchema`; fixed in `Status.jsx`. (2) `GET /review/.../file` requires `X-Reviewer-Key` header, so `ReviewDetail.jsx` fetches via `fetch(api.reviewDocumentUrl(...), { headers: { 'X-Reviewer-Key': key } })` into an Object URL rather than `<img src>` and avoids modifying User 1's `client.js` |
+
+Not delegated / flagged for team coordination: updating `client/src/api/client.js` (User 1), aligning `Register.jsx`/`Upload.jsx` 1-click demo personas with `data/synthetic/scenarios.json` and `mockRegistry.js` (User 3), finalizing `DESIGN.md` (User 3), updating `README.md` / `test-summary.md` (User 1), and running live `eval:ai` (User 5).
+

@@ -66,7 +66,8 @@ export default function Status() {
   };
 
   const reasonCodes = application?.reasonCodes || [];
-  const checks = latestDoc?.validation?.checks || [];
+  const checks = latestDoc?.checks || latestDoc?.validation?.checks || [];
+  const latestReviewerNote = [...events].reverse().find((ev) => ev.actorRole === 'REVIEWER' && ev.note)?.note;
 
   return (
     <AppLayout>
@@ -184,6 +185,40 @@ export default function Status() {
                   </Link>
                 </div>
               )}
+
+              {/* Reason Summary for Under Review / Not Proceeding */}
+              {(status === 'UNDER_REVIEW' || status === 'NOT_PROCEEDING') && (reasonCodes.length > 0 || latestReviewerNote) && (
+                <div
+                  style={{
+                    marginTop: 'var(--space-4)',
+                    padding: 'var(--space-4)',
+                    backgroundColor: status === 'NOT_PROCEEDING' ? 'var(--color-danger-bg)' : 'var(--color-info-bg)',
+                    border: `1px solid ${status === 'NOT_PROCEEDING' ? 'var(--color-danger-border)' : 'var(--color-info-border)'}`,
+                    borderRadius: 'var(--radius-md)'
+                  }}
+                >
+                  <strong
+                    style={{
+                      color: status === 'NOT_PROCEEDING' ? 'var(--color-danger)' : 'var(--color-info)',
+                      fontSize: 'var(--font-size-sm)'
+                    }}
+                  >
+                    {status === 'NOT_PROCEEDING' ? 'Recorded Review Reason:' : 'Why this case is with a reviewer:'}
+                  </strong>
+                  {reasonCodes.length > 0 && (
+                    <ul style={{ margin: '6px 0 0 18px', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-main)' }}>
+                      {reasonCodes.map((code) => (
+                        <li key={code}>{reasonCopy[code] || code}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {status === 'NOT_PROCEEDING' && latestReviewerNote && (
+                    <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-main)', marginTop: '6px' }}>
+                      Reviewer note: &ldquo;{latestReviewerNote}&rdquo;
+                    </p>
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -263,63 +298,81 @@ export default function Status() {
           </div>
 
           {/* Validation Checks Table (if document processed) */}
-          {checks.length > 0 && (
+          {(checks.length > 0 || latestDoc) && (
             <Card>
               <CardHeader>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                   <div>
-                    <CardTitle style={{ fontSize: 'var(--font-size-base)' }}>Document Verification Checks</CardTitle>
-                    <CardDescription>Deterministic JavaScript rules evaluated against extracted fields</CardDescription>
+                    <CardTitle style={{ fontSize: 'var(--font-size-base)' }}>Document Checks (Prototype)</CardTitle>
+                    <CardDescription>
+                      Deterministic JavaScript rules evaluated against extracted fields
+                      {latestDoc?.legibility ? ` • Legibility: ${latestDoc.legibility}` : ''}
+                    </CardDescription>
                   </div>
-                  <AiTag text="Assisted by Gemini" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                    {latestDoc?.aiMode === 'mock' ? (
+                      <SimulatedTag text="SIMULATED AI" />
+                    ) : (
+                      <AiTag text="AI-extracted, may contain errors" />
+                    )}
+                    {latestDoc?.registry && (
+                      <SimulatedTag text={`SIMULATED REGISTRY: ${latestDoc.registry.result || 'N/A'}`} />
+                    )}
+                  </div>
                 </div>
               </CardHeader>
               <CardContent style={{ padding: 0 }}>
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
-                    <thead>
-                      <tr style={{ backgroundColor: 'var(--color-surface-subtle)', textAlign: 'left', borderBottom: '1px solid var(--color-border)' }}>
-                        <th style={{ padding: '10px 16px', fontWeight: 600 }}>Rule</th>
-                        <th style={{ padding: '10px 16px', fontWeight: 600 }}>Outcome</th>
-                        <th style={{ padding: '10px 16px', fontWeight: 600 }}>Message</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {checks.map((check, idx) => (
-                        <tr key={idx} style={{ borderBottom: '1px solid var(--color-border)' }}>
-                          <td style={{ padding: '12px 16px', fontWeight: 500 }}>{check.label || check.ruleId}</td>
-                          <td style={{ padding: '12px 16px' }}>
-                            <span
-                              style={{
-                                fontSize: '11px',
-                                fontWeight: 700,
-                                padding: '2px 8px',
-                                borderRadius: 'var(--radius-sm)',
-                                backgroundColor:
-                                  check.result === 'PASS'
-                                    ? 'var(--color-success-bg)'
-                                    : check.result === 'WARN'
-                                    ? 'var(--color-warning-bg)'
-                                    : 'var(--color-danger-bg)',
-                                color:
-                                  check.result === 'PASS'
-                                    ? 'var(--color-success)'
-                                    : check.result === 'WARN'
-                                    ? 'var(--color-warning)'
-                                    : 'var(--color-danger)'
-                              }}
-                            >
-                              {check.result}
-                            </span>
-                          </td>
-                          <td style={{ padding: '12px 16px', color: 'var(--color-text-muted)' }}>
-                            {check.message}
-                          </td>
+                {checks.length === 0 ? (
+                  <div style={{ padding: 'var(--space-4) var(--space-6)', fontSize: 'var(--font-size-sm)', color: 'var(--color-text-muted)' }}>
+                    No automated rule checks were recorded for this upload.
+                  </div>
+                ) : (
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)' }}>
+                      <thead>
+                        <tr style={{ backgroundColor: 'var(--color-surface-subtle)', textAlign: 'left', borderBottom: '1px solid var(--color-border)' }}>
+                          <th scope="col" style={{ padding: '10px 16px', fontWeight: 600 }}>Rule</th>
+                          <th scope="col" style={{ padding: '10px 16px', fontWeight: 600 }}>Outcome</th>
+                          <th scope="col" style={{ padding: '10px 16px', fontWeight: 600 }}>Message</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody>
+                        {checks.map((check, idx) => (
+                          <tr key={idx} style={{ borderBottom: '1px solid var(--color-border)' }}>
+                            <td style={{ padding: '12px 16px', fontWeight: 500 }}>{check.label || check.ruleId}</td>
+                            <td style={{ padding: '12px 16px' }}>
+                              <span
+                                style={{
+                                  fontSize: '11px',
+                                  fontWeight: 700,
+                                  padding: '2px 8px',
+                                  borderRadius: 'var(--radius-sm)',
+                                  backgroundColor:
+                                    check.result === 'PASS'
+                                      ? 'var(--color-success-bg)'
+                                      : check.result === 'WARN'
+                                      ? 'var(--color-warning-bg)'
+                                      : 'var(--color-danger-bg)',
+                                  color:
+                                    check.result === 'PASS'
+                                      ? 'var(--color-success)'
+                                      : check.result === 'WARN'
+                                      ? 'var(--color-warning)'
+                                      : 'var(--color-danger)'
+                                }}
+                              >
+                                {check.result}
+                              </span>
+                            </td>
+                            <td style={{ padding: '12px 16px', color: 'var(--color-text-muted)' }}>
+                              {check.message}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}
